@@ -13,6 +13,7 @@ public final class GameState implements Serializable {
     private int humanShots, computerShots;
     public Board getHumanBoard() { return humanBoard; }
     public Board getComputerBoard() { return computerBoard; }
+    public void setComputerBoard(Board board) { this.computerBoard=board; }
     public Phase getPhase() { return phase; }
     public void setPhase(Phase phase) { this.phase=phase; }
     public String getNickname() { return nickname; }
