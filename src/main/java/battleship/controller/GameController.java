@@ -16,31 +16,31 @@ public final class GameController {
     private final SaveGameFacade saves;
     private final ShotStrategy strategy=new RandomShotStrategy();
     private GameState state=new GameState();
-    private int placementIndex;
-    private final List<int[]> humanFleetSizes=new ArrayList<>();
     public GameController(SaveGameFacade saves) { this.saves=saves; }
     public GameState state() { return state; }
     public int placedShips() { return state.getHumanBoard().getShips().size(); }
     public void newGame(String nickname) {
         state=new GameState();
         state.setNickname(nickname==null||nickname.isBlank()?"Almirante":nickname.strip());
-        state.getComputerBoard(); // Board humano nuevo
-        placementIndex=0;
+        state.setComputerBoard(new FleetBuilder().buildRandom());
         saves.save(state);
     }
     public void resume(GameState saved) {
         if(saved==null || saved.getPhase()==GameState.Phase.WON || saved.getPhase()==GameState.Phase.LOST)
             throw new GameStateException("No hay una partida incompleta para continuar.");
-        state=saved; placementIndex=placedShips();
+        state=saved;
     }
-    public void placeHumanShip(int row,int col,boolean horizontal) throws PlacementException {
+    public void placeHumanShip(String name,int size,int row,int col,boolean horizontal) throws PlacementException {
         if(state.getPhase()!=GameState.Phase.PLACING) throw new GameStateException("La colocación ya terminó.");
         int[] sizes=FleetBuilder.standardSizes(); String[] names=FleetBuilder.standardNames();
-        if(placementIndex>=sizes.length) return;
+        long required=0, already=state.getHumanBoard().getShips().stream()
+                .filter(ship->ship.getName().equals(name) && ship.size()==size).count();
+        for(int i=0;i<sizes.length;i++) if(names[i].equals(name) && sizes[i]==size) required++;
+        if(required==0 || already>=required) throw new GameStateException("Ese tipo de barco ya está completo.");
         List<int[]> cells=new ArrayList<>();
-        for(int n=0;n<sizes[placementIndex];n++) cells.add(horizontal?new int[]{row,col+n}:new int[]{row+n,col});
-        state.getHumanBoard().placeShip(new Ship(names[placementIndex],cells));
-        placementIndex++; saves.save(state);
+        for(int n=0;n<size;n++) cells.add(horizontal?new int[]{row,col+n}:new int[]{row+n,col});
+        state.getHumanBoard().placeShip(new Ship(name,cells));
+        saves.save(state);
     }
     public void startGame() {
         if(placedShips()!=10) throw new GameStateException("Debes colocar los 10 barcos antes de iniciar.");
