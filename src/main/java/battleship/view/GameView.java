@@ -6,6 +6,7 @@ import battleship.model.*;
 import battleship.persistence.SaveGameFacade;
 import javafx.geometry.*;
 import javafx.scene.Parent;
+import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.input.*;
 import javafx.scene.layout.*;
@@ -28,6 +29,7 @@ public final class GameView {
     private final RadioButton vertical=new RadioButton("Vertical");
     private final Button start=new Button("INICIAR PARTIDA");
     private final Button reveal=new Button("Ver flota rival");
+    private final Button newGame=new Button("NUEVA PARTIDA");
     private int selectedSize=4;
     private String selectedName="Portaaviones";
     private boolean verifyComputer;
@@ -82,8 +84,13 @@ public final class GameView {
         start.setMaxWidth(Double.MAX_VALUE); start.setStyle("-fx-background-color:#f5c451;-fx-text-fill:#102039;-fx-font-weight:bold;");
         start.setOnAction(e->{try{controller.startGame();render();}catch(RuntimeException ex){showStatus(ex.getMessage());}});
         reveal.setMaxWidth(Double.MAX_VALUE); reveal.setOnAction(e->{verifyComputer=!verifyComputer; reveal.setText(verifyComputer?"Ocultar flota rival":"Ver flota rival"); render();});
+        newGame.setMaxWidth(Double.MAX_VALUE); newGame.setOnAction(e->{
+            Alert confirm=new Alert(Alert.AlertType.CONFIRMATION,"La partida actual se reemplazará. ¿Iniciar una nueva?",ButtonType.YES,ButtonType.NO);
+            confirm.setHeaderText("Nueva partida");
+            if(confirm.showAndWait().orElse(ButtonType.NO)==ButtonType.YES){verifyComputer=false;controller.newGame(nickname.getText());render();}
+        });
         Label note=new Label("Elige un barco y orientación. Haz clic o arrástralo a tu tablero."); note.setWrapText(true); note.setStyle("-fx-text-fill:#8da8c6;");
-        VBox box=new VBox(12,heading,new Label("CAPITÁN"),nickname,new Label("ORIENTACIÓN"),axes,new Label("FLOTA"),ships,fleetInfo,reveal,start,note);
+        VBox box=new VBox(12,heading,new Label("CAPITÁN"),nickname,new Label("ORIENTACIÓN"),axes,new Label("FLOTA"),ships,fleetInfo,reveal,start,newGame,note);
         box.setPadding(new Insets(18)); box.setPrefWidth(245); box.setStyle("-fx-background-color:#101f39;-fx-background-radius:14;"); return box;
     }
     private VBox boardCard(String title,boolean human) {
@@ -102,6 +109,7 @@ public final class GameView {
                 final int row=r,col=c; Button cell=new Button(symbol(human,row,col));
                 cell.setMinSize(31,31); cell.setMaxSize(31,31); cell.setPadding(Insets.EMPTY);
                 cell.setStyle(cellStyle(human,row,col));
+                cell.setGraphic(cellGraphic(human,row,col));
                 cell.setOnAction(e->onCell(human,row,col));
                 if(human) {
                     cell.setOnDragOver(e->{if(e.getGestureSource()!=cell && e.getDragboard().hasString())e.acceptTransferModes(TransferMode.COPY);e.consume();});
@@ -124,6 +132,18 @@ public final class GameView {
                 render();
             }
         } catch(Exception ex) { showStatus(ex.getMessage()); }
+    }
+    private Node cellGraphic(boolean human,int r,int c) {
+        Board board=human?controller.state().getHumanBoard():controller.state().getComputerBoard();
+        CellState state=board.getCell(r,c);
+        if(!human && !verifyComputer && state==CellState.SHIP) state=CellState.EMPTY;
+        return switch(state) {
+            case EMPTY -> null;
+            case SHIP -> { Polygon diamond=new Polygon(0,4,4,0,8,4,4,8); diamond.setFill(Color.WHITE); yield diamond; }
+            case MISS -> { Circle dot=new Circle(3); dot.setFill(Color.web("#91a9c1")); yield dot; }
+            case HIT -> { Polygon star=new Polygon(4,0,5,3,8,4,5,5,4,8,3,5,0,4,3,3); star.setFill(Color.WHITE); yield star; }
+            case SUNK -> { Rectangle block=new Rectangle(9,9); block.setArcWidth(2); block.setArcHeight(2); block.setFill(Color.WHITE); yield block; }
+        };
     }
     private String symbol(boolean human,int r,int c) {
         Board board=human?controller.state().getHumanBoard():controller.state().getComputerBoard();
