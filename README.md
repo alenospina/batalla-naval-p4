@@ -12,7 +12,7 @@ mvn javafx:run
 
 ## Juego
 
-Prepara la flota humana en el tablero izquierdo. Selecciona un barco y la orientación; luego pulsa una casilla o arrastra el barco desde la lista hasta el tablero. La flota estándar es: 1 portaaviones (4), 2 submarinos (3), 3 destructores (2) y 4 fragatas (1). El computador ubica su flota aleatoriamente. Antes de iniciar puedes mostrar su tablero de verificación. Durante la partida, dispara en el tablero rival: el agua pasa el turno y los aciertos permiten otro disparo. La máquina dispara de forma autónoma.
+Prepara la flota humana en el tablero izquierdo. Selecciona un barco y la orientación; luego pulsa una casilla o arrastra el barco desde la lista hasta el tablero. La flota estándar es: 1 portaaviones (4), 2 submarinos (3), 3 destructores (2) y 4 fragatas (1). El computador ubica su flota aleatoriamente. Antes de iniciar puedes mostrar su tablero de verificación. Durante la partida, dispara en el tablero rival: el agua pasa el turno y los aciertos permiten otro disparo. La máquina dispara de forma autónoma. El botón Nueva partida permite reiniciar desde la interfaz.
 
 Al abrir la aplicación se puede continuar una partida incompleta guardada o empezar una nueva.
 
