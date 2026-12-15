@@ -43,7 +43,7 @@ public final class GameView {
     public Parent root() { return root; }
     public void askResume(Stage owner) {
         GameState saved=saves.load();
-        if(saved==null || saved.getPhase()==GameState.Phase.WON || saved.getPhase()==GameState.Phase.LOST) return;
+        if(saved==null || saved.getPhase()==GameState.Phase.WON || saved.getPhase()==GameState.Phase.LOST) { controller.newGame(nickname.getText()); render(); return; }
         Alert prompt=new Alert(Alert.AlertType.CONFIRMATION,"Se encontró una partida sin terminar. ¿Deseas continuarla?",ButtonType.YES,ButtonType.NO);
         prompt.setTitle("Partida guardada"); prompt.setHeaderText("Continuar o empezar de nuevo");
         Optional<ButtonType> answer=prompt.showAndWait();
@@ -105,7 +105,7 @@ public final class GameView {
                 cell.setOnAction(e->onCell(human,row,col));
                 if(human) {
                     cell.setOnDragOver(e->{if(e.getGestureSource()!=cell && e.getDragboard().hasString())e.acceptTransferModes(TransferMode.COPY);e.consume();});
-                    cell.setOnDragDropped(e->{boolean ok=false;try{controller.placeHumanShip(row,col,horizontal.isSelected());ok=true;render();}catch(Exception ex){showStatus(ex.getMessage());}e.setDropCompleted(ok);e.consume();});
+                    cell.setOnDragDropped(e->{boolean ok=false;try{controller.placeHumanShip(selectedName,selectedSize,row,col,horizontal.isSelected());ok=true;render();}catch(Exception ex){showStatus(ex.getMessage());}e.setDropCompleted(ok);e.consume();});
                 }
                 grid.add(cell,c+1,r+1);
             }
