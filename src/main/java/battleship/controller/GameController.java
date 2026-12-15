@@ -19,6 +19,9 @@ public final class GameController {
     public GameController(SaveGameFacade saves) { this.saves=saves; }
     public GameState state() { return state; }
     public int placedShips() { return state.getHumanBoard().getShips().size(); }
+    public void updateNickname(String nickname) {
+        if(nickname!=null && !nickname.isBlank()) state.setNickname(nickname.strip());
+    }
     public void newGame(String nickname) {
         state=new GameState();
         state.setNickname(nickname==null||nickname.isBlank()?"Almirante":nickname.strip());
