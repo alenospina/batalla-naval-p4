@@ -36,6 +36,7 @@ public final class GameView {
     private final String style="-fx-background-color:#0b1730;-fx-text-fill:#e8f3ff;-fx-font-family:'Segoe UI';";
     public GameView(GameController controller,SaveGameFacade saves) {
         this.controller=controller; this.saves=saves;
+        nickname.textProperty().addListener((observable,oldValue,newValue)->controller.updateNickname(newValue));
         root.setStyle(style);
         root.setTop(header());
         root.setCenter(content());
