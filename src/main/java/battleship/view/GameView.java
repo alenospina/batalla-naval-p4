@@ -62,7 +62,7 @@ public final class GameView {
     }
     private HBox content() {
         VBox left=setupPanel();
-        VBox boards=new VBox(18,boardCard("01  ·  TU TERRITORIO",true),boardCard("02  ·  TERRITORIO RIVAL",false));
+        HBox boards=new HBox(18,boardCard("01  ·  TU TERRITORIO",true),boardCard("02  ·  TERRITORIO RIVAL",false));
         boards.setAlignment(Pos.CENTER); boards.setPadding(new Insets(14,28,22,8));
         HBox row=new HBox(28,left,boards); row.setAlignment(Pos.TOP_CENTER); HBox.setHgrow(boards,Priority.ALWAYS); return row;
     }
@@ -106,7 +106,7 @@ public final class GameView {
         for(int r=0;r<Board.SIZE;r++) {
             Label side=new Label(String.format("%02d",r+1)); side.setPrefHeight(31); side.setPrefWidth(27); side.setAlignment(Pos.CENTER); side.setStyle("-fx-text-fill:#8da8c6;"); grid.add(side,0,r+1);
             for(int c=0;c<Board.SIZE;c++) {
-                final int row=r,col=c; Button cell=new Button(symbol(human,row,col));
+                final int row=r,col=c; Button cell=new Button();
                 cell.setMinSize(31,31); cell.setMaxSize(31,31); cell.setPadding(Insets.EMPTY);
                 cell.setStyle(cellStyle(human,row,col));
                 cell.setGraphic(cellGraphic(human,row,col));
@@ -144,12 +144,6 @@ public final class GameView {
             case HIT -> { Polygon star=new Polygon(4,0,5,3,8,4,5,5,4,8,3,5,0,4,3,3); star.setFill(Color.WHITE); yield star; }
             case SUNK -> { Rectangle block=new Rectangle(9,9); block.setArcWidth(2); block.setArcHeight(2); block.setFill(Color.WHITE); yield block; }
         };
-    }
-    private String symbol(boolean human,int r,int c) {
-        Board board=human?controller.state().getHumanBoard():controller.state().getComputerBoard();
-        CellState s=board.getCell(r,c);
-        if(!human && !verifyComputer && s==CellState.SHIP) s=CellState.EMPTY;
-        return switch(s){case EMPTY->"";case SHIP->"◆";case MISS->"×";case HIT->"✦";case SUNK->"■";};
     }
     private String cellStyle(boolean human,int r,int c) {
         String color="#173453";
