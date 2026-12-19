@@ -9,62 +9,153 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane fx:id="root" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="battleship.view.GameView" stylesheets="@game-view.css" styleClass="app-root">
-    <top>
-        <VBox spacing="5" styleClass="header">
-            <Label text="BATALLA NAVAL" styleClass="title" />
-            <Label text="FLOTA DEL CARIBE  /  MISIÓN 04" styleClass="subtitle" />
-        </VBox>
-    </top>
-    <center>
-        <HBox spacing="22" alignment="TOP_CENTER" styleClass="main-content">
-            <VBox spacing="12" prefWidth="250" styleClass="control-panel">
-                <Label text="CENTRO DE MANDO" styleClass="section-title" />
-                <Label text="CAPITÁN" styleClass="field-caption" />
-                <TextField fx:id="nickname" text="Almirante" promptText="Tu nickname" />
-                <Label text="ORIENTACIÓN" styleClass="field-caption" />
-                <HBox spacing="14">
-                    <RadioButton fx:id="horizontal" text="Horizontal" />
-                    <RadioButton fx:id="vertical" text="Vertical" />
+<StackPane fx:id="appStack" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="battleship.view.GameView" stylesheets="@game-view.css" styleClass="app-root">
+    <BorderPane fx:id="root" styleClass="game-shell">
+        <top>
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="header">
+                <VBox spacing="2" alignment="CENTER_LEFT">
+                    <Label text="BATALLA NAVAL" styleClass="title" />
+                    <Label text="FLOTA DEL CARIBE · MISIÓN 04" styleClass="subtitle" />
+                </VBox>
+                <HBox fx:id="scoreboard" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="12" styleClass="scoreboard-panel">
+                    <VBox fx:id="playerScoreBox" alignment="CENTER" spacing="1" styleClass="score-box">
+                        <Label fx:id="playerScoreTitle" text="ALMIRANTE (TÚ)" styleClass="score-label" />
+                        <Label fx:id="playerSunkValue" text="0 / 10" styleClass="score-value" />
+                        <Label text="barcos hundidos" styleClass="score-caption" />
+                    </VBox>
+                    <VBox alignment="CENTER" spacing="3" styleClass="leader-box">
+                        <Label fx:id="leaderBadge" text="PREPARANDO FLOTA" styleClass="leader-badge" />
+                        <Label fx:id="shotsSummary" text="Disparos: Tú 0 · Máquina 0" styleClass="shots-summary" />
+                    </VBox>
+                    <VBox fx:id="computerScoreBox" alignment="CENTER" spacing="1" styleClass="score-box">
+                        <Label text="MÁQUINA" styleClass="score-label" />
+                        <Label fx:id="computerSunkValue" text="0 / 10" styleClass="score-value" />
+                        <Label text="barcos hundidos" styleClass="score-caption" />
+                    </VBox>
                 </HBox>
-                <Label text="FLOTA" styleClass="field-caption" />
-                <ScrollPane fitToWidth="true" prefHeight="220" styleClass="fleet-scroll">
-                    <content><VBox fx:id="shipList" spacing="6" /></content>
-                </ScrollPane>
-                <Label fx:id="fleetInfo" wrapText="true" styleClass="fleet-info" />
-                <Button fx:id="revealButton" text="Ver tablero rival" />
-                <Button fx:id="startButton" text="INICIAR PARTIDA" styleClass="primary-button" />
-                <Button fx:id="newGameButton" text="NUEVA PARTIDA" />
-                <Label text="Selecciona un barco y haz clic en una casilla o arrástralo al tablero. Usa la orientación para rotarlo." wrapText="true" styleClass="hint" />
-            </VBox>
-            <HBox spacing="18" alignment="CENTER">
-                <VBox spacing="10" alignment="CENTER" styleClass="board-card">
-                    <Label text="01 · TU TERRITORIO" styleClass="board-title" />
-                    <GridPane fx:id="humanGrid" hgap="3" vgap="3" alignment="CENTER" />
-                </VBox>
-                <VBox spacing="10" alignment="CENTER" styleClass="board-card">
-                    <Label text="02 · TERRITORIO RIVAL" styleClass="board-title" />
-                    <GridPane fx:id="computerGrid" hgap="3" vgap="3" alignment="CENTER" />
-                </VBox>
+                <Button fx:id="rulesButton" text="? Reglas" styleClass="ghost-button" />
             </HBox>
-        </HBox>
-    </center>
-    <bottom>
-        <VBox spacing="6" styleClass="status-panel">
-            <HBox spacing="14" alignment="CENTER_LEFT">
+        </top>
+        <center>
+            <HBox spacing="14" alignment="CENTER" styleClass="main-content">
+                <VBox spacing="7" prefWidth="232" maxHeight="390" styleClass="control-panel">
+                    <Label text="CENTRO DE MANDO" styleClass="section-title" />
+                    <VBox spacing="2">
+                        <Label text="CAPITÁN" styleClass="field-caption" />
+                        <TextField fx:id="nickname" text="Almirante" promptText="Tu nickname" />
+                    </VBox>
+                    <VBox spacing="3">
+                        <Label text="ORIENTACIÓN" styleClass="field-caption" />
+                        <HBox spacing="12">
+                            <RadioButton fx:id="horizontal" text="Horizontal" />
+                            <RadioButton fx:id="vertical" text="Vertical" />
+                        </HBox>
+                    </VBox>
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label text="FLOTA" styleClass="field-caption" />
+                        <Label fx:id="fleetInfo" text="0 / 10 ubicados" styleClass="fleet-info" />
+                    </HBox>
+                    <ScrollPane fitToWidth="true" minHeight="95" prefHeight="145" VBox.vgrow="ALWAYS" styleClass="fleet-scroll">
+                        <content><VBox fx:id="shipList" spacing="5" /></content>
+                    </ScrollPane>
+                    <VBox spacing="6">
+                        <Button fx:id="startButton" text="INICIAR PARTIDA" styleClass="primary-button" />
+                        <HBox spacing="6">
+                            <Button fx:id="revealButton" text="Ver rival" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="compact-button" />
+                            <Button fx:id="newGameButton" text="Nueva partida" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="compact-button" />
+                        </HBox>
+                    </VBox>
+                </VBox>
+                <StackPane fx:id="boardsStack" alignment="CENTER">
+                    <HBox fx:id="boardsBox" spacing="14" alignment="CENTER">
+                        <VBox spacing="6" alignment="CENTER" styleClass="board-card">
+                            <Label text="01 · TU TERRITORIO" styleClass="board-title" />
+                            <GridPane fx:id="humanGrid" hgap="2" vgap="2" alignment="CENTER" />
+                        </VBox>
+                        <VBox spacing="6" alignment="CENTER" styleClass="board-card">
+                            <Label text="02 · TERRITORIO RIVAL" styleClass="board-title" />
+                            <GridPane fx:id="computerGrid" hgap="2" vgap="2" alignment="CENTER" />
+                        </VBox>
+                    </HBox>
+                    <StackPane fx:id="endGameOverlay" visible="false" managed="false" alignment="CENTER" styleClass="end-overlay">
+                        <VBox fx:id="endGameCard" alignment="CENTER" spacing="10" maxWidth="430" maxHeight="-Infinity" styleClass="end-card">
+                            <StackPane fx:id="endGameIconBox" prefWidth="60" prefHeight="60" maxWidth="60" maxHeight="60" styleClass="end-icon-box" />
+                            <Label fx:id="endGameTitle" text="¡VICTORIA!" styleClass="end-title" />
+                            <Label fx:id="endGameSubtitle" text="Hundiste toda la flota rival." wrapText="true" textAlignment="CENTER" styleClass="end-subtitle" />
+                            <Label fx:id="endGameStats" text="Tú: 10/10  ·  Máquina: 0/10" styleClass="end-stats" />
+                            <HBox spacing="10" alignment="CENTER">
+                                <Button fx:id="playAgainButton" text="JUGAR DE NUEVO" styleClass="primary-button" />
+                                <Button fx:id="inspectBoardButton" text="Ver tablero final" styleClass="ghost-button" />
+                            </HBox>
+                        </VBox>
+                    </StackPane>
+                </StackPane>
+            </HBox>
+        </center>
+        <bottom>
+            <HBox spacing="12" alignment="CENTER_LEFT" styleClass="status-panel">
                 <Label text="ESTADO" styleClass="field-caption" />
                 <Label fx:id="phaseLabel" text="PREPARACIÓN" styleClass="phase-label" />
-                <HBox spacing="10" alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
-                    <Label text="Agua" styleClass="legend-water" />
-                    <Label text="Tocado" styleClass="legend-hit" />
-                    <Label text="Hundido" styleClass="legend-sunk" />
+                <Label fx:id="statusLabel" text="Prepara tu flota." wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="status-message" />
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <Label text="■ Barco" styleClass="legend-ship" />
+                    <Label text="✕ Agua" styleClass="legend-water" />
+                    <Label text="✦ Tocado" styleClass="legend-hit" />
+                    <Label text="✹ Hundido" styleClass="legend-sunk" />
                 </HBox>
             </HBox>
-            <Label fx:id="statusLabel" text="Prepara tu flota." wrapText="true" styleClass="status-message" />
+        </bottom>
+        <padding><Insets top="6" right="14" bottom="10" left="14" /></padding>
+    </BorderPane>
+
+    <StackPane fx:id="welcomeOverlay" alignment="CENTER" styleClass="welcome-overlay">
+        <VBox fx:id="welcomeCard" spacing="14" maxWidth="880" maxHeight="-Infinity" alignment="CENTER" styleClass="welcome-card">
+            <VBox spacing="4" alignment="CENTER">
+                <Label text="FLOTA DEL CARIBE · MISIÓN 04" styleClass="welcome-kicker" />
+                <Label text="BATALLA NAVAL" styleClass="welcome-title" />
+                <Label text="Despliega tu flota estratégica de 10 barcos y hunde a la flota enemiga antes de que la máquina destruya la tuya."
+                       wrapText="true" textAlignment="CENTER" styleClass="welcome-lead" />
+            </VBox>
+            <HBox spacing="12" alignment="CENTER">
+                <VBox spacing="6" HBox.hgrow="ALWAYS" prefWidth="255" styleClass="info-card">
+                    <Label text="1 · PREPARA TU FLOTA" styleClass="info-card-title" />
+                    <Label text="Coloca 10 barcos en Tu Territorio: 1 Portaaviones (4), 2 Submarinos (3), 3 Destructores (2) y 4 Fragatas (1). Elige orientación y haz clic o arrastra."
+                           wrapText="true" styleClass="info-card-body" />
+                </VBox>
+                <VBox spacing="6" HBox.hgrow="ALWAYS" prefWidth="255" styleClass="info-card">
+                    <Label text="2 · COMBATE POR TURNOS" styleClass="info-card-title" />
+                    <Label text="Pulsa INICIAR PARTIDA y dispara en el Territorio Rival. Si aciertas (Tocado o Hundido) repites turno; si caes en Agua, dispara la máquina."
+                           wrapText="true" styleClass="info-card-body" />
+                </VBox>
+                <VBox spacing="6" HBox.hgrow="ALWAYS" prefWidth="255" styleClass="info-card">
+                    <Label text="3 · MARCADOR Y VICTORIA" styleClass="info-card-title" />
+                    <Label text="El marcador superior muestra en grande quién lleva más barcos hundidos. Al llegar a 10 hundidos termina la batalla y cada jugada se guarda automáticamente."
+                           wrapText="true" styleClass="info-card-body" />
+                </VBox>
+            </HBox>
+            <HBox spacing="18" alignment="CENTER" styleClass="welcome-legend">
+                <Label text="■ Azul: Tu barco" styleClass="legend-ship" />
+                <Label text="✕ Amarillo: Agua" styleClass="legend-water" />
+                <Label text="✦ Naranja: Tocado" styleClass="legend-hit" />
+                <Label text="✹ Rojo: Hundido" styleClass="legend-sunk" />
+            </HBox>
+            <HBox fx:id="savedGameBanner" visible="false" managed="false" spacing="10" alignment="CENTER_LEFT" styleClass="saved-banner">
+                <Label text="PARTIDA GUARDADA" styleClass="saved-pill" />
+                <Label fx:id="savedGameInfo" wrapText="true" HBox.hgrow="ALWAYS" styleClass="saved-info" />
+            </HBox>
+            <HBox spacing="12" alignment="CENTER">
+                <HBox fx:id="welcomeNameBox" spacing="8" alignment="CENTER_LEFT">
+                    <Label text="CAPITÁN:" styleClass="field-caption" />
+                    <TextField fx:id="welcomeNickname" text="Almirante" promptText="Tu nombre" prefWidth="175" />
+                </HBox>
+                <Button fx:id="welcomeContinueButton" text="CONTINUAR PARTIDA" visible="false" managed="false" styleClass="primary-button" />
+                <Button fx:id="welcomePlayButton" text="IR AL TABLERO" styleClass="primary-button" />
+                <Button fx:id="welcomeBackButton" text="VOLVER AL TABLERO" visible="false" managed="false" styleClass="primary-button" />
+            </HBox>
         </VBox>
-    </bottom>
-    <padding><Insets top="0" right="22" bottom="0" left="22" /></padding>
-</BorderPane>
+    </StackPane>
+</StackPane>
