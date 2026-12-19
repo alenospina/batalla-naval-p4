@@ -20,3 +20,15 @@ jobs:
           cache: maven
       - name: Compile and package
         run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Start JavaFX application in a virtual display
+        shell: bash
+        run: |
+          set +e
+          timeout 15s xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 mvn --batch-mode --no-transfer-progress javafx:run
+          result=$?
+          set -e
+          if [ "$result" -eq 124 ] || [ "$result" -eq 143 ]; then
+            echo "JavaFX application stayed open for the smoke-check window."
+          else
+            exit "$result"
+          fi
