@@ -5,6 +5,8 @@ import battleship.controller.GameController;
 import battleship.model.*;
 import battleship.persistence.SaveGameFacade;
 import javafx.geometry.*;
+import javafx.animation.PauseTransition;
+import javafx.util.Duration;
 import javafx.scene.Parent;
 import javafx.scene.Node;
 import javafx.scene.control.*;
@@ -55,6 +57,7 @@ public final class GameView {
             catch(RuntimeException e) { controller.newGame(nickname.getText()); }
         } else controller.newGame(nickname.getText());
         render();
+        if(controller.state().getPhase()==GameState.Phase.PLAYING && controller.state().getTurn()==GameState.Turn.COMPUTER) scheduleComputerShot();
     }
     private VBox header() {
         Label title=new Label("BATALLA NAVAL"); title.setStyle("-fx-font-size:29px;-fx-font-weight:bold;-fx-text-fill:#f5c451;");
@@ -124,15 +127,32 @@ public final class GameView {
     private void onCell(boolean human,int row,int col) {
         try {
             if(controller.state().getPhase()==GameState.Phase.PLACING && human) {
-                controller.placeHumanShip(row,col,horizontal.isSelected()); render();
+                controller.placeHumanShip(selectedName,selectedSize,row,col,horizontal.isSelected());
+                render();
             } else if(!human && controller.state().getPhase()==GameState.Phase.PLAYING) {
                 ShotResult result=controller.humanShot(row,col);
-                if(result==ShotResult.ALREADY_SHOT) showStatus("Ya disparaste a esa coordenada.");
-                else if(result==ShotResult.WATER) showStatus("Agua. La máquina responde a tu disparo.");
-                else showStatus(result==ShotResult.SUNK?"¡Hundido! Puedes volver a disparar.":"¡Tocado! Puedes volver a disparar.");
                 render();
+                if(result==ShotResult.ALREADY_SHOT) showStatus("Ya disparaste a esa coordenada.");
+                else if(controller.state().getPhase()==GameState.Phase.WON) showStatus("¡Victoria! Hundiste toda la flota rival.");
+                else if(result==ShotResult.WATER) {
+                    showStatus("Agua. La máquina está respondiendo...");
+                    scheduleComputerShot();
+                } else showStatus(result==ShotResult.SUNK?"¡Hundido! Puedes disparar otra vez.":"¡Tocado! Puedes disparar otra vez.");
             }
         } catch(Exception ex) { showStatus(ex.getMessage()); }
+    }
+    private void scheduleComputerShot() {
+        PauseTransition pause=new PauseTransition(Duration.millis(550));
+        pause.setOnFinished(event->{
+            if(controller.state().getPhase()!=GameState.Phase.PLAYING || controller.state().getTurn()!=GameState.Turn.COMPUTER) return;
+            ShotResult result=controller.computerShot();
+            render();
+            if(controller.state().getPhase()==GameState.Phase.LOST) showStatus("La máquina hundió tu flota. Fin de la partida.");
+            else if(result==ShotResult.WATER) showStatus("La máquina falló. Tu turno.");
+            else showStatus(result==ShotResult.SUNK?"La máquina hundió un barco. Vuelve a disparar.":"La máquina te tocó. Vuelve a disparar.");
+            if(controller.state().getPhase()==GameState.Phase.PLAYING && controller.state().getTurn()==GameState.Turn.COMPUTER) scheduleComputerShot();
+        });
+        pause.play();
     }
     private Node cellGraphic(boolean human,int r,int c) {
         Board board=human?controller.state().getHumanBoard():controller.state().getComputerBoard();
