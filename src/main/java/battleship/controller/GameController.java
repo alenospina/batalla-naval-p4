@@ -10,30 +10,62 @@ import java.util.List;
 
 /** Controla reglas, turnos, colocación, IA y guardado automático. */
 public final class GameController {
+    /** Error no comprobado para acciones incompatibles con la fase o el turno.
+     */
     public static final class GameStateException extends RuntimeException {
+        /** @param message descripción de la acción no permitida */
         public GameStateException(String message) { super(message); }
     }
     private final SaveGameFacade saves;
     private final ShotStrategy strategy=new RandomShotStrategy();
     private GameState state=new GameState();
+    /** Crea el controlador con acceso a la persistencia.
+     * @param saves fachada de guardado y recuperación
+     */
     public GameController(SaveGameFacade saves) { this.saves=saves; }
+    /** @return estado vigente de la partida */
     public GameState state() { return state; }
+    /** @return cantidad de barcos humanos colocados */
     public int placedShips() { return state.getHumanBoard().getShips().size(); }
+    /** Actualiza el nickname del perfil.
+     * @param nickname nuevo nombre del jugador
+     */
     public void updateNickname(String nickname) {
         if(nickname!=null && !nickname.isBlank()) state.setNickname(nickname.strip());
     }
+    /** Reemplaza el estado con una partida nueva y genera el tablero rival.
+     * @param nickname nombre del jugador
+     */
     public void newGame(String nickname) {
         state=new GameState();
         state.setNickname(nickname==null||nickname.isBlank()?"Almirante":nickname.strip());
         state.setComputerBoard(new FleetBuilder().buildRandom());
         saves.save(state);
     }
+    /** Restaura una partida incompleta y válida.
+     * @param saved estado deserializado
+     * @throws GameStateException si la partida ya terminó o está incompleta
+     */
     public void resume(GameState saved) {
         if(saved==null || saved.getPhase()==GameState.Phase.WON || saved.getPhase()==GameState.Phase.LOST)
             throw new GameStateException("No hay una partida incompleta para continuar.");
+        if (saved.getComputerBoard() == null
+                || (saved.getPhase() == GameState.Phase.PLAYING && saved.getComputerBoard().getShips().isEmpty()))
+            throw new GameStateException("La partida guardada no contiene la flota rival y no se puede reanudar.");
+        if (saved.getComputerBoard().getShips().isEmpty())
+            saved.setComputerBoard(new FleetBuilder().buildRandom());
         state=saved;
+        saves.save(state);
     }
-    /** Coloca el barco seleccionado y persiste el nuevo estado. */
+    /** Coloca el barco seleccionado y persiste el nuevo estado.
+     * @param name tipo de barco escogido en la interfaz
+     * @param size longitud del barco
+     * @param row fila inicial
+     * @param col columna inicial
+     * @param horizontal {@code true} para horizontal; {@code false} para vertical
+     * @throws PlacementException si la ubicación se sale del tablero o se superpone
+     * @throws GameStateException si no está en preparación o ya no quedan barcos de ese tipo
+     */
     public void placeHumanShip(String name,int size,int row,int col,boolean horizontal) throws PlacementException {
         if(state.getPhase()!=GameState.Phase.PLACING) throw new GameStateException("La colocación ya terminó.");
         int[] sizes=FleetBuilder.standardSizes(); String[] names=FleetBuilder.standardNames();
@@ -52,6 +84,12 @@ public final class GameController {
         state.setPhase(GameState.Phase.PLAYING); saves.save(state);
     }
     /** Registra un disparo humano; un acierto mantiene el turno del jugador. */
+    /** Registra el disparo humano y conserva o cambia el turno según el resultado.
+     * @param row fila objetivo
+     * @param col columna objetivo
+     * @return resultado del disparo
+     * @throws GameStateException si no es el turno humano
+     */
     public ShotResult humanShot(int row,int col) {
         requirePlaying();
         if(state.getTurn()!=GameState.Turn.HUMAN) throw new GameStateException("Es el turno de la máquina.");
@@ -65,6 +103,10 @@ public final class GameController {
         return result;
     }
     /** Ejecuta un único disparo de la máquina para permitir animar cada movimiento. */
+    /** Ejecuta un disparo de la máquina.
+     * @return resultado del disparo automático
+     * @throws GameStateException si no es el turno de la máquina
+     */
     public ShotResult computerShot() {
         requirePlaying();
         if(state.getTurn()!=GameState.Turn.COMPUTER) throw new GameStateException("No es el turno de la máquina.");

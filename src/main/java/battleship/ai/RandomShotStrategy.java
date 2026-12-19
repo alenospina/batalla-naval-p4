@@ -9,6 +9,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /** Selecciona de forma aleatoria una casilla que aún no haya recibido disparos. */
 public final class RandomShotStrategy implements ShotStrategy {
+    /** @param target tablero de la persona que recibirá el disparo */
     @Override public Optional<int[]> chooseShot(Board target) {
         List<int[]> available=new ArrayList<>();
         for(int r=0;r<Board.SIZE;r++) for(int c=0;c<Board.SIZE;c++) {

@@ -11,6 +11,9 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class FleetBuilder {
     private static final int[] SIZES={4,3,3,2,2,2,1,1,1,1};
     private static final String[] NAMES={"Portaaviones","Submarino","Submarino","Destructor","Destructor","Destructor","Fragata","Fragata","Fragata","Fragata"};
+    /** Construye y ubica una flota completa en posiciones aleatorias.
+     * @return tablero con la flota estándar
+     */
     public Board buildRandom() {
         Board board=new Board();
         for(int i=0;i<SIZES.length;i++) {
@@ -27,6 +30,8 @@ public final class FleetBuilder {
         }
         return board;
     }
+    /** @return longitudes requeridas para los diez barcos */
     public static int[] standardSizes() { return SIZES.clone(); }
+    /** @return nombres alineados con las longitudes estándar */
     public static String[] standardNames() { return NAMES.clone(); }
 }

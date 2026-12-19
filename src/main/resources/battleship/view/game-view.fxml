@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane fx:id="root" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="battleship.view.GameView" stylesheets="@game-view.css" styleClass="app-root">
+    <top>
+        <VBox spacing="5" styleClass="header">
+            <Label text="BATALLA NAVAL" styleClass="title" />
+            <Label text="FLOTA DEL CARIBE  /  MISIÓN 04" styleClass="subtitle" />
+        </VBox>
+    </top>
+    <center>
+        <HBox spacing="22" alignment="TOP_CENTER" styleClass="main-content">
+            <VBox spacing="12" prefWidth="250" styleClass="control-panel">
+                <Label text="CENTRO DE MANDO" styleClass="section-title" />
+                <Label text="CAPITÁN" styleClass="field-caption" />
+                <TextField fx:id="nickname" text="Almirante" promptText="Tu nickname" />
+                <Label text="ORIENTACIÓN" styleClass="field-caption" />
+                <HBox spacing="14">
+                    <RadioButton fx:id="horizontal" text="Horizontal" />
+                    <RadioButton fx:id="vertical" text="Vertical" />
+                </HBox>
+                <Label text="FLOTA" styleClass="field-caption" />
+                <ScrollPane fitToWidth="true" prefHeight="220" styleClass="fleet-scroll">
+                    <content><VBox fx:id="shipList" spacing="6" /></content>
+                </ScrollPane>
+                <Label fx:id="fleetInfo" wrapText="true" styleClass="fleet-info" />
+                <Button fx:id="revealButton" text="Ver tablero rival" />
+                <Button fx:id="startButton" text="INICIAR PARTIDA" styleClass="primary-button" />
+                <Button fx:id="newGameButton" text="NUEVA PARTIDA" />
+                <Label text="Selecciona un barco y haz clic en una casilla o arrástralo al tablero. Usa la orientación para rotarlo." wrapText="true" styleClass="hint" />
+            </VBox>
+            <HBox spacing="18" alignment="CENTER">
+                <VBox spacing="10" alignment="CENTER" styleClass="board-card">
+                    <Label text="01 · TU TERRITORIO" styleClass="board-title" />
+                    <GridPane fx:id="humanGrid" hgap="3" vgap="3" alignment="CENTER" />
+                </VBox>
+                <VBox spacing="10" alignment="CENTER" styleClass="board-card">
+                    <Label text="02 · TERRITORIO RIVAL" styleClass="board-title" />
+                    <GridPane fx:id="computerGrid" hgap="3" vgap="3" alignment="CENTER" />
+                </VBox>
+            </HBox>
+        </HBox>
+    </center>
+    <bottom>
+        <VBox spacing="6" styleClass="status-panel">
+            <HBox spacing="14" alignment="CENTER_LEFT">
+                <Label text="ESTADO" styleClass="field-caption" />
+                <Label fx:id="phaseLabel" text="PREPARACIÓN" styleClass="phase-label" />
+                <HBox spacing="10" alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
+                    <Label text="Agua" styleClass="legend-water" />
+                    <Label text="Tocado" styleClass="legend-hit" />
+                    <Label text="Hundido" styleClass="legend-sunk" />
+                </HBox>
+            </HBox>
+            <Label fx:id="statusLabel" text="Prepara tu flota." wrapText="true" styleClass="status-message" />
+        </VBox>
+    </bottom>
+    <padding><Insets top="0" right="22" bottom="0" left="22" /></padding>
+</BorderPane>
