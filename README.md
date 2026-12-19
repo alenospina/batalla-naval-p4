@@ -32,6 +32,7 @@ Cada colocación o disparo guarda la partida serializada en `data/partida.ser` (
 
 MVC; listas, matrices, mapa de flota e historial con cola; Javadoc; excepciones comprobadas (`PlacementException`) y no comprobadas; figuras 2D JavaFX; patrones Builder (`FleetBuilder`), Strategy (`ShotStrategy`) y Facade (`SaveGameFacade`). No se usa Singleton.
 
-## Trabajo académico
-
-El enunciado también requiere colaboración de tres estudiantes, ramas/commits/PR por estudiante y sustentación. Organicen ese proceso con su grupo y asegúrense de poder explicar y modificar el código presentado.
+## Integrantes
+- Stey Alejandro Ospina Castañeda/2538735-3743
+- Alen Ospina LLano 2536476-3743
+- Didier Quinto Volveras 2540961-3743
