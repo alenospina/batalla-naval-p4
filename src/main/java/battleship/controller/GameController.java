@@ -33,6 +33,7 @@ public final class GameController {
             throw new GameStateException("No hay una partida incompleta para continuar.");
         state=saved;
     }
+    /** Coloca el barco seleccionado y persiste el nuevo estado. */
     public void placeHumanShip(String name,int size,int row,int col,boolean horizontal) throws PlacementException {
         if(state.getPhase()!=GameState.Phase.PLACING) throw new GameStateException("La colocación ya terminó.");
         int[] sizes=FleetBuilder.standardSizes(); String[] names=FleetBuilder.standardNames();
@@ -45,32 +46,42 @@ public final class GameController {
         state.getHumanBoard().placeShip(new Ship(name,cells));
         saves.save(state);
     }
+    /** Inicia la batalla cuando la flota humana está completa. */
     public void startGame() {
         if(placedShips()!=10) throw new GameStateException("Debes colocar los 10 barcos antes de iniciar.");
         state.setPhase(GameState.Phase.PLAYING); saves.save(state);
     }
-    /** Dispara; tras agua, la máquina conserva el turno hasta fallar. */
+    /** Registra un disparo humano; un acierto mantiene el turno del jugador. */
     public ShotResult humanShot(int row,int col) {
         requirePlaying();
+        if(state.getTurn()!=GameState.Turn.HUMAN) throw new GameStateException("Es el turno de la máquina.");
         ShotResult result=state.getComputerBoard().shoot(row,col);
         if(result==ShotResult.ALREADY_SHOT) return result;
         state.countHumanShot();
+        state.recordMove("Jugador: "+row+","+col+" -> "+result);
         if(state.getComputerBoard().allSunk()) state.setPhase(GameState.Phase.WON);
-        else if(result==ShotResult.WATER) computerTurn();
+        else if(result==ShotResult.WATER) state.setTurn(GameState.Turn.COMPUTER);
         saves.save(state);
         return result;
     }
-    private void computerTurn() {
-        ShotResult result;
-        do {
-            int[] cell=strategy.chooseShot(state.getHumanBoard()).orElse(null);
-            if(cell==null) break;
-            result=state.getHumanBoard().shoot(cell[0],cell[1]);
-            if(result==ShotResult.ALREADY_SHOT) continue;
-            state.countComputerShot();
-            if(state.getHumanBoard().allSunk()) { state.setPhase(GameState.Phase.LOST); break; }
+    /** Ejecuta un único disparo de la máquina para permitir animar cada movimiento. */
+    public ShotResult computerShot() {
+        requirePlaying();
+        if(state.getTurn()!=GameState.Turn.COMPUTER) throw new GameStateException("No es el turno de la máquina.");
+        int[] cell=strategy.chooseShot(state.getHumanBoard()).orElse(null);
+        if(cell==null) {
+            state.setPhase(GameState.Phase.LOST);
             saves.save(state);
-        } while(result==ShotResult.HIT || result==ShotResult.SUNK);
+            return ShotResult.ALREADY_SHOT;
+        }
+        ShotResult result=state.getHumanBoard().shoot(cell[0],cell[1]);
+        if(result==ShotResult.ALREADY_SHOT) return result;
+        state.countComputerShot();
+        state.recordMove("Máquina: "+cell[0]+","+cell[1]+" -> "+result);
+        if(state.getHumanBoard().allSunk()) state.setPhase(GameState.Phase.LOST);
+        else if(result==ShotResult.WATER) state.setTurn(GameState.Turn.HUMAN);
+        saves.save(state);
+        return result;
     }
     private void requirePlaying() {
         if(state.getPhase()!=GameState.Phase.PLAYING) throw new GameStateException("La partida no está en curso.");
